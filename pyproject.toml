@@ -1,2 +1,7 @@
 [tool.pytest.ini_options]
+filterwarnings = [
+    "ignore::DeprecationWarning:torch.*",
+    "ignore::DeprecationWarning:borrowed_time.export",
+    "ignore::torch.jit.TracerWarning",
+]
 pythonpath = ["."]
