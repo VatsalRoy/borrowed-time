@@ -1,0 +1,107 @@
+/*
+  VOICE   Engineering report: plain, exact, confident. Numbers first, adjectives last.
+  IDEA    Looking straight down an engine intake: a tunnel of light converging on a metal fan.
+  COLOUR  Five-colour navy palette, one scheme for everyone:
+            #0A1128 night (page)  #001F54 navy (panels)  #034078 steel blue (lines, secondary fills)
+            #1282A2 teal (the model, actions, healthy)  #FEFCFB paper (text)
+          Two functional exceptions, used only for machine status: amber = watch, orange = act now.
+  TYPE    Geist for text and headings, Geist Mono for readout values only.
+*/
+@import "tailwindcss";
+
+:root {
+  color-scheme: dark;
+  --night: #0a1128;
+  --navy: #001f54;
+  --steel: #034078;
+  --teal: #1282a2;
+  --paper: #fefcfb;
+
+  --bg: var(--night);
+  --surface: color-mix(in srgb, var(--navy) 45%, var(--night));
+  --surface-2: color-mix(in srgb, var(--navy) 80%, var(--night));
+  --ink: var(--paper);
+  --muted: color-mix(in srgb, var(--paper) 66%, var(--night));
+  --rule: color-mix(in srgb, var(--steel) 55%, var(--night));
+  --rule-strong: var(--steel);
+  --accent: #3fb3d4;            /* teal, lifted for small text on navy (contrast) */
+  --accent-fill: var(--teal);
+  --accent-soft: color-mix(in srgb, var(--teal) 22%, var(--night));
+  --good: #3fb3d4;
+  --good-fill: var(--teal);
+  --warn: #f2b84b;
+  --warn-fill: #f2b84b;
+  --bad: #f08a5d;
+  --bad-fill: #e8673a;
+  --on-accent: var(--paper);
+}
+
+@layer base { * { box-sizing: border-box; min-width: 0; } }
+html { scroll-padding-top: 80px; scroll-behavior: smooth; }
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--ink);
+  font: 16px/1.6 Geist, system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: clip;
+}
+h1, h2, h3, .display {
+  font-family: Geist, system-ui, sans-serif;
+  font-weight: 600;
+  line-height: 1.08;
+  letter-spacing: -0.03em;
+  text-wrap: balance;
+  margin: 0;
+}
+.mono { font-family: 'Geist Mono', ui-monospace, monospace; letter-spacing: -0.02em; }
+/* flat panel: hairline border, no blur, no glow */
+.glass { background: var(--surface); border: 1px solid var(--rule); }
+/* faint measurement grid used behind heroes */
+.gridbg {
+  background-image: linear-gradient(var(--rule) 1px, transparent 1px), linear-gradient(90deg, var(--rule) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 80% 70% at 50% 0%, black 30%, transparent 75%);
+}
+@layer base { a { color: var(--accent); } }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; border-radius: 6px; }
+
+input[type='range'].age {
+  appearance: none; width: 100%; height: 44px; background: transparent; cursor: pointer;
+}
+input[type='range'].age::-webkit-slider-runnable-track {
+  height: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--good-fill), var(--good-fill) 60%, var(--warn-fill) 75%, var(--bad-fill));
+}
+input[type='range'].age::-moz-range-track {
+  height: 4px; border-radius: 2px;
+  background: linear-gradient(90deg, var(--good-fill), var(--good-fill) 60%, var(--warn-fill) 75%, var(--bad-fill));
+}
+input[type='range'].age::-webkit-slider-thumb {
+  appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%;
+  background: var(--surface); border: 2px solid var(--ink); box-shadow: 0 1px 3px rgb(0 0 0 / .2);
+}
+input[type='range'].age::-moz-range-thumb {
+  width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 2px solid var(--ink);
+}
+
+@keyframes spin { to { transform: rotate(360deg); } }
+.fan { transform-origin: 260px 260px; animation: spin var(--spin, 3.2s) linear infinite; }
+.fan.stopped { animation-play-state: paused; }
+
+/* light pulses travelling along the architecture wire */
+.flow-dot { position: absolute; top: -3px; left: 0; width: 8px; height: 8px; border-radius: 50%; background: var(--accent-fill); box-shadow: 0 0 12px 2px var(--teal); animation: flow 3.9s linear infinite; }
+@keyframes flow { from { left: 0; opacity: 0; } 8% { opacity: 1; } 92% { opacity: 1; } to { left: 100%; opacity: 0; } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important; }
+}
+
+/* plain slider for settings (no life-stage gradient) */
+input[type='range'].knob { appearance: none; width: 100%; height: 40px; background: transparent; cursor: pointer; }
+input[type='range'].knob::-webkit-slider-runnable-track { height: 4px; border-radius: 2px; background: var(--rule-strong); }
+input[type='range'].knob::-moz-range-track { height: 4px; border-radius: 2px; background: var(--rule-strong); }
+input[type='range'].knob::-moz-range-progress { height: 4px; border-radius: 2px; background: var(--accent-fill); }
+input[type='range'].knob::-webkit-slider-thumb { appearance: none; width: 20px; height: 20px; margin-top: -8px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent-fill); box-shadow: 0 1px 3px rgb(0 0 0 / .2); }
+input[type='range'].knob::-moz-range-thumb { width: 16px; height: 16px; border-radius: 50%; background: var(--surface); border: 2px solid var(--accent-fill); }
