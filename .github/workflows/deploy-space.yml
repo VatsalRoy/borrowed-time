@@ -1,0 +1,74 @@
+# Deploys the API to a Hugging Face Docker Space whenever the serving code changes on main.
+# Needs: repository secret HF_TOKEN (a Hugging Face token with write access)
+#        repository variable HF_SPACE (for example VatsalRoy/borrowed-time)
+name: Deploy API to Hugging Face
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "borrowed_time/**"
+      - "bundle/**"
+      - "Dockerfile"
+      - "requirements-serve.txt"
+      - "deploy/**"
+      - ".github/workflows/deploy-space.yml"
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-space
+  cancel-in-progress: true
+
+jobs:
+  smoke-test:
+    name: Start the API and check it answers
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install -r requirements-serve.txt
+      - name: Run the API in demo mode and call it
+        run: |
+          python -m borrowed_time.demo --download data
+          BT_BUNDLE=bundle BT_DEMO=1 BT_DEMO_DATA=data \
+            uvicorn borrowed_time.api:create_app_from_env --factory --port 8000 &
+          for i in $(seq 30); do curl -fs localhost:8000/health && break; sleep 2; done
+          curl -fsS localhost:8000/health
+          curl -fsS -X POST localhost:8000/v1/roi -H 'Content-Type: application/json' -d '{}' > /dev/null
+          curl -fsS -X POST 'localhost:8000/v1/demo/advance?cycles=5' > /dev/null
+          echo "API answered on /health, /v1/roi and /v1/demo/advance"
+
+  deploy:
+    name: Upload to the Space
+    needs: smoke-test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.13"
+      - run: pip install huggingface_hub
+      - name: Assemble only what the image needs
+        run: |
+          mkdir space
+          cp -r Dockerfile .dockerignore requirements-serve.txt borrowed_time bundle space/
+          cp deploy/space_README.md space/README.md
+          find space -name '__pycache__' -prune -exec rm -rf {} +
+          find space -type f | sort
+      - name: Upload
+        env:
+          HF_TOKEN: ${{ secrets.HF_TOKEN }}
+          HF_SPACE: ${{ vars.HF_SPACE }}
+        run: |
+          python - <<'PY'
+          import os
+          from huggingface_hub import HfApi
+          HfApi(token=os.environ["HF_TOKEN"]).upload_folder(
+              repo_id=os.environ["HF_SPACE"], repo_type="space", folder_path="space",
+              # remove files that were deleted from the code since the last deploy
+              delete_patterns=["borrowed_time/**", "bundle/**"],
+              commit_message=f"Deploy {os.environ['GITHUB_SHA'][:7]} from GitHub")
+          print(f"Uploaded. Build log: https://huggingface.co/spaces/{os.environ['HF_SPACE']}?logs=build")
+          PY
