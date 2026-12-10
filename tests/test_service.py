@@ -31,7 +31,7 @@ def bundle(tmp_path_factory, data):
         pre = Preprocessor(6).fit(train[train["unit"].isin(units)], seed=i)
         models.append((RULNet(len(pre.features), 32, 0.2, "group").eval(), pre))
     cal = {"alpha": 0.2, "edges": [30, 60, 90], "mondrian": True, "q_hat": [1.0, 2.0, 3.0, 4.0],
-           "n_per_bucket": [1, 1, 1, 1], "theta": 25, "k": 3, "cap": 125,
+           "n_per_bucket": [1, 1, 1, 1], "theta": -1, "k": 3, "cap": 125,
            "cost_model": {"c_planned": 20000, "c_failure": 250000, "lead": 15, "premature_margin": 60}}
     out = tmp_path_factory.mktemp("bundle")
     meta = build_bundle(models, cal, out, "FD004", WINDOW, 125)

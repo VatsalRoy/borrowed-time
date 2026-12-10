@@ -1,0 +1,10 @@
+# Training, evaluation, export and tests
+-r requirements-serve.txt
+torch
+onnx
+onnxscript
+pandas
+scikit-learn
+matplotlib
+pytest
+httpx

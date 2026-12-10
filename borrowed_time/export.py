@@ -86,6 +86,14 @@ def build_bundle(models: list[tuple[RULNet, Preprocessor]], calibration: dict, o
     (out / "calibration.json").write_text(json.dumps(calibration, indent=1))
     return meta
 
+def write_roi_data(sim_csv: Path, out: Path) -> None:
+    """Out-of-fold predictions (cross-validated Mondrian lower bound) for the ROI simulator."""
+    import pandas as pd
+
+    df = pd.read_csv(sim_csv)
+    np.savez_compressed(Path(out) / "roi_predictions.npz",
+                        unit=df["unit"].to_numpy(np.int32), cycle=df["cycle"].to_numpy(np.int32),
+                        rul=df["rul"].to_numpy(np.int32), lo=df["lo"].to_numpy(np.float32))
 
 def load_crossfit(src: Path) -> tuple[list[tuple[RULNet, Preprocessor]], dict, dict]:
     src = Path(src)
@@ -108,6 +116,8 @@ if __name__ == "__main__":
     if Path(a.out).exists():
         shutil.rmtree(a.out)
     meta = build_bundle(models, cal, Path(a.out), cfg["subset"], cfg["window"], cfg["cap"])
+    if (Path(a.src) / "sim_predictions.csv").exists():
+        write_roi_data(Path(a.src) / "sim_predictions.csv", Path(a.out))    
     for i, p in enumerate(meta["parity"]):
         print(f"fold {i}: ONNX vs torch max error {p['max_abs_err']:.2e} on {p['n']} windows, "
               f"quantiles cross: {p['quantiles_cross']}")

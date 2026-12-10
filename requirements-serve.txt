@@ -1,0 +1,7 @@
+# Serving image: no torch, no pandas. Versions as tested.
+fastapi==0.165.2
+uvicorn==0.54.0
+pydantic==2.13.5
+numpy==2.5.3
+onnxruntime==1.29.0
+prometheus-client==0.26.0

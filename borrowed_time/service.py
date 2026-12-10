@@ -102,7 +102,7 @@ class FleetService:
         self.assets: dict[str, Asset] = {}
         self.scored: deque = deque(maxlen=5000)          # (abs_err, covered) per scored prediction
         self.counters = {"readings": 0, "alerts": 0, "failures": 0, "maintenance": 0,
-                         "maintenance_after_alert": 0}
+                         "maintenance_after_alert": 0, "end_of_data": 0}
         self.lock = threading.RLock()
 
     # -------------------------------------------------------------- inference
@@ -239,8 +239,10 @@ class FleetService:
     # -------------------------------------------------------------- outcomes
     def record_outcome(self, asset_id: str, kind: str, cycle: int | None = None) -> dict:
         """failure: scores every earlier prediction (true RUL now known).
-        maintenance: right-censored (we never learn when it would have failed), not scored."""
-        if kind not in ("failure", "maintenance"):
+        maintenance: right-censored (we never learn when it would have failed), not scored.
+        end_of_data (demo only): the data stream ends but the true failure cycle is known
+        (NASA test labels), so predictions are scored without counting a failure."""
+        if kind not in ("failure", "maintenance", "end_of_data"):
             raise InvalidReadingError("kind must be 'failure' or 'maintenance'")
         with self.lock:
             a = self._get(asset_id)
@@ -250,8 +252,8 @@ class FleetService:
             if a.cycles and end < a.cycles[-1]:
                 raise OutOfOrderError("outcome cycle is before the last reading")
             scored = 0
-            if kind == "failure":
-                self.counters["failures"] += 1
+            if kind in ("failure", "end_of_data"):
+                self.counters["failures" if kind == "failure" else "end_of_data"] += 1
                 for p in a.preds:
                     y = min(end - p["cycle"], self.cap)
                     self.scored.append((abs(p["q50"] - y), p["lo"] <= y <= p["hi"]))
