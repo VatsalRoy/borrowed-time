@@ -1,0 +1,11 @@
+.venv/
+.git/
+data/
+artifacts/
+results/
+tests/
+scripts/
+docs/
+frontend/
+**/__pycache__/
+*.sqlite
