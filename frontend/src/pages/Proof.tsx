@@ -42,7 +42,7 @@ function SectionBar() {
     }, [active])
   return (
     <div className="sticky z-20 -mb-8 px-3 transition-[top] duration-300" style={{ top: 'var(--nav-offset, 84px)' }}>
-      <nav aria-label="On this page" className="mx-auto flex w-fit max-w-full gap-1 overflow-x-auto rounded-full p-1 [scrollbar-width:none]"
+      <nav ref={bar} aria-label="On this page" className="mx-auto flex w-fit max-w-full gap-1 overflow-x-auto rounded-full p-1 [scrollbar-width:none]"
         style={{ background: 'color-mix(in srgb, var(--surface) 82%, transparent)', border: '1px solid var(--rule-strong)', backdropFilter: 'blur(14px)', WebkitBackdropFilter: 'blur(14px)' }}>
         {SECTIONS.map(([id, label], i) => {
           const on = id === active
