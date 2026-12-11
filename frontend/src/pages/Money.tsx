@@ -1,6 +1,7 @@
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
 import Counter from '../components/reactbits/Counter'
 import { Faq, Glass, NextStep, Page, PageHero, PrimaryButton, SectionHead } from '../components/ui'
+import { api, useApiHealth, type Roi } from '../lib/api'
 
 /*
  * Business case. Counts come from replaying each strategy on 249 engines the model never saw:
@@ -36,7 +37,38 @@ function model(cp: number, cu: number, fleet: number, cyc: number) {
   })
   const by = Object.fromEntries(rows.map(r => [r.k, r])) as Record<K, (typeof rows)[number]>
   const saving = by.fixed.year - by.model.year
-  return { rows, by, saving, pct: Math.round((saving / by.fixed.year) * 100) }
+  return { rows, by, saving, pct: Math.round((saving / by.fixed.year) * 100), live: false }
+}
+
+/** Ask the live API to re-run the full replay with these numbers (300 ms after the last change). */
+function useLiveRoi(cp: number, cu: number, fleet: number, cyc: number) {
+  const health = useApiHealth()
+  const [roi, setRoi] = useState<Roi | null>(null)
+  useEffect(() => {
+    if (health !== 'live') return
+    let current = true
+    const t = window.setTimeout(() => {
+      api<Roi>('/v1/roi', { method: 'POST', body: JSON.stringify({ c_planned: cp, c_failure: cu, fleet_size: fleet, cycles_per_year: cyc }) })
+        .then(r => { if (current) setRoi(r) })
+        .catch(() => { if (current) setRoi(null) })
+    }, 300)
+    return () => { current = false; window.clearTimeout(t) }
+  }, [health, cp, cu, fleet, cyc])
+  return roi
+}
+
+/** Use the API's re-run when there is one: its costs, and its failure rates to split each year's replacements into planned repairs and breakdowns. */
+function withLive(m: ReturnType<typeof model>, roi: Roi | null, cycles: number) {
+  if (!roi) return m
+  const src: Record<K, Roi['model']> = { rtf: roi.run_to_failure, fixed: roi.best_fixed, model: roi.model, oracle: roi.oracle }
+  // same number of replacements a year as the stored replay, split into planned and breakdowns by the API's failure rate
+  const rows = m.rows.map(r => {
+    const events = r.repairs + r.breakdowns, fr = src[r.k].failure_rate
+    return { ...r, repairs: events * (1 - fr), breakdowns: events * fr, perK: src[r.k].cost_per_1k, year: (src[r.k].cost_per_1k * cycles) / 1000 }
+  })
+  const by = Object.fromEntries(rows.map(r => [r.k, r])) as typeof m.by
+  const v = roi.annual.vs_best_fixed
+  return { rows, by, saving: v.saving_per_year, pct: Math.round(v.saving_pct * 100), live: true }
 }
 
 export default function Money() {
@@ -45,7 +77,8 @@ export default function Money() {
   const [cu, setCu] = useState(250000)
   const [fleet, setFleet] = useState(100)
   const [cyc, setCyc] = useState(1000)
-  const m = model(cp, cu, fleet, cyc)
+  const roi = useLiveRoi(cp, cu, fleet, cyc)
+  const m = withLive(model(cp, cu, fleet, cyc), roi, fleet * cyc)
 
   const pickPreset = (i: number) => { setPreset(i); setCp(PRESETS[i].cp); setCu(PRESETS[i].cu) }
   const inputs = [
@@ -110,6 +143,10 @@ export default function Money() {
                     : <Counter motionBlur={false} value={Math.round(m.saving / 1000)} prefix="$" suffix="k" fontSize={64} fontWeight={500} intro={false} duration={0.4} />}
                 </div>
                 <div className="mt-2 text-[14px]"><span className="rounded px-1.5 py-0.5 font-semibold" style={{ background: 'var(--accent-soft)', color: 'var(--accent)' }}>{m.pct}% cheaper</span></div>
+                <div className="mt-3 inline-flex items-center gap-1.5 text-[12px]" style={{ color: 'var(--muted)' }}>
+                  <span className="h-1.5 w-1.5 rounded-full" style={{ background: m.live ? 'var(--good-fill)' : 'var(--rule-strong)' }} aria-hidden="true" />
+                  {m.live ? 'Live: re-run on the API with your numbers' : 'From the stored replay counts'}
+                </div>
               </div>
               <dl className="m-0 grid grid-cols-2" style={{ borderTop: '1px solid var(--rule)' }}>
                 <Cell k="Over 5 years" v={money(m.saving * 5)} />
@@ -119,7 +156,7 @@ export default function Money() {
               </dl>
               <div className="p-6" style={{ borderTop: '1px solid var(--rule)' }}>
                 <div className="text-[12px] font-medium" style={{ color: 'var(--muted)' }}>Where it comes from</div>
-                <p className="m-0 mt-1.5 text-[14px]">Parts are used until they are actually worn, so each one covers {Math.round((per('fixed').repairs / per('model').repairs - 1) * 100)}% more cycles than on a schedule. Breakdowns fall too, from {m.by.fixed.breakdowns.toFixed(1)} to {m.by.model.breakdowns.toFixed(1)} a year.</p>
+                <p className="m-0 mt-1.5 text-[14px]">Parts are used until they are actually worn, so each one covers {Math.round((per('fixed').repairs / per('model').repairs - 1) * 100)}% more cycles than on a schedule. {m.by.fixed.breakdowns < 0.05 && m.by.model.breakdowns < 0.05 ? 'Neither strategy had a breakdown in the replay.' : `Breakdowns fall too, from ${m.by.fixed.breakdowns.toFixed(1)} to ${m.by.model.breakdowns.toFixed(1)} a year.`}</p>
               </div>
             </aside>
           </div>
