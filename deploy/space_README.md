@@ -6,7 +6,7 @@ colorTo: indigo
 sdk: docker
 app_port: 7860
 pinned: false
-short_description: Remaining-useful-life API with calibrated ranges and cost-tuned alerts
+short_description: Engine life estimates, honest ranges, cost-tuned alerts
 ---
 
 # Borrowed Time API
