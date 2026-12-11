@@ -1,13 +1,14 @@
 import { useEffect, useRef, useState, type ReactNode } from 'react'
 import Counter from '../components/reactbits/Counter'
 import { PROFILE } from '../components/Footer'
+import { API_DOCS_URL } from '../lib/api'
 import { Choice, Faq, Glass, GlowCard, NextStep, Page, PageHero, SectionHead } from '../components/ui'
 
 // Trust + About in one screen: every claim with its evidence, a live drift test, the architecture,
 // the limits and lessons, and the person who built it.
 
 // The live API link is filled in after deployment (Phase 7). An empty link shows as a dashed "link to add" button.
-const API_DOCS = ''
+const API_DOCS = API_DOCS_URL
 
 const BTN = 'inline-flex min-h-[44px] cursor-pointer items-center justify-center gap-2 rounded-md px-5 text-[15px] font-semibold no-underline transition-opacity hover:opacity-90'
 const go = (id: string) => document.getElementById(id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })
@@ -135,7 +136,7 @@ function Check({ size = 18 }: { size?: number }) {
 /* ---------------- drift lab ---------------- */
 // PSI (population stability index): how different a sensor's recent readings look from training. Higher = more different.
 const SENSORS: [string, string, number][] = [
-  ['s2', 'Fan inlet temperature', 0.02], ['s3', 'Compressor outlet temperature', 0.03], ['s4', 'Turbine exhaust temperature', 0.04],
+['s2', 'Low-pressure compressor outlet temperature', 0.02], ['s3', 'Compressor outlet temperature', 0.03], ['s4', 'Turbine exhaust temperature', 0.04],
   ['s7', 'Compressor total pressure', 0.01], ['s9', 'Core speed', 0.02], ['s11', 'Compressor static pressure', 0.05],
   ['s12', 'Fuel flow ratio', 0.01], ['s14', 'Corrected core speed', 0.07], ['s15', 'Bypass ratio', 0.02], ['s21', 'Turbine coolant bleed', 0.02],
 ]

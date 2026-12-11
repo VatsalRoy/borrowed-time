@@ -1,4 +1,10 @@
 import { useEffect, useRef, useState } from 'react'
+import Counter from '../components/reactbits/Counter'
+import Turbofan from '../components/Turbofan'
+import { Choice, Faq, GhostButton, Glass, MiniRange, NextStep, Page, PageHero, PrimaryButton, SectionHead, STATUS, StatusChip, type StatusKey } from '../components/ui'
+import { apiConfigured, useApiHealth } from '../lib/api'
+import LiveFleet from './LiveFleet'
+import { ALERT_AT, CREW_AT, FAIL, FIRST, LEAD, TRIGGER, lower, median, stageAt, upper } from '../lib/engine'
 
 /** True while the screen matches the media query (for example a phone-width screen). */
 function useMedia(query: string) {
@@ -11,15 +17,11 @@ function useMedia(query: string) {
   }, [query])
   return hit
 }
-import Counter from '../components/reactbits/Counter'
-import Turbofan from '../components/Turbofan'
-import { Choice, Faq, GhostButton, Glass, MiniRange, NextStep, Page, PageHero, PrimaryButton, SectionHead, STATUS, StatusChip, type StatusKey } from '../components/ui'
-import { ALERT_AT, CREW_AT, FAIL, FIRST, LEAD, TRIGGER, lower, median, stageAt, upper } from '../lib/engine'
 
 /*
  * Operations console. A simulated fleet that follows the app's real rules: an 80% range around the best
  * estimate, an alert line at 25 flights, 3 readings in a row before a crew is booked, and a 15-flight crew
- * lead time. Connected to the API (POST /v1/demo/advance), the same console replays NASA test engines.
+ * lead time. When the API is connected, the "Live NASA fleet" switch shows the real models on unseen NASA test engines (LiveFleet).
  */
 type Snap = { med: number; lo: number; hi: number }
 type Eng = { id: string; life: number; age: number; bias: number; run: number; alertAge: number | null; doneAt: number | null; hist: Snap[] }
@@ -86,6 +88,11 @@ export default function Control() {
   const [playing, setPlaying] = useState(false)
   const [speed, setSpeed] = useState(1)
   const [view, setView] = useState<'all' | 'act' | 'ok'>('all')
+  const health = useApiHealth()
+  const [source, setSource] = useState<'sim' | 'live'>('sim')
+  // open on the real fleet once the API answers (unless the visitor already picked)
+  const chose = useRef(false)
+  useEffect(() => { if (health === 'live' && !chose.current) { chose.current = true; setSource('live') } }, [health])
   const [picked, setPicked] = useState<string | null>(null)
   const timer = useRef<number | undefined>(undefined)
   const advance = (n: number) => setS(prev => step(prev, n))
@@ -121,6 +128,14 @@ export default function Control() {
       <Page>
         {/* ---------- CONSOLE ---------- */}
         <section id="console" aria-label="Fleet console" className="scroll-mt-20 overflow-hidden rounded-xl" style={{ border: '1px solid var(--rule)', background: 'var(--surface)' }}>
+          {/* where the engines come from: the built-in simulation, or the real API */}
+          {apiConfigured && (
+            <div className="flex flex-wrap items-center justify-between gap-3 px-4 py-3 sm:px-5" style={{ borderBottom: '1px solid var(--rule)' }}>
+              <Choice label="Fleet source" value={source} onPick={v => { chose.current = true; setPlaying(false); setSource(v) }} options={[['sim', 'Simulated fleet'], ['live', 'Live NASA fleet']]} />
+              <span className="text-[12px]" style={{ color: 'var(--muted)' }}>{source === 'live' ? 'Real models on the live API, 40 unseen NASA test engines' : 'Runs in your browser with the app\'s real alert rules'}</span>
+            </div>
+          )}
+          {source === 'live' ? <LiveFleet /> : <>
           {/* toolbar */}
           <div className="flex flex-wrap items-center gap-3 px-4 py-3 sm:px-5" style={{ borderBottom: '1px solid var(--rule)', background: 'var(--surface-2)' }}>
             <button type="button" onClick={() => setPlaying(p => !p)} aria-pressed={playing} className="inline-flex min-h-[40px] cursor-pointer items-center gap-2 rounded-md px-4 text-[14px] font-semibold"
@@ -198,7 +213,7 @@ export default function Control() {
                   </tbody>
                 </table>
               </div>
-              <p className="m-0 px-4 py-3 text-[12px] sm:px-5" style={{ color: 'var(--muted)' }}>Simulated with the app's real alert rules. Connected to the API, this console replays NASA test engines.</p>
+              <p className="m-0 px-4 py-3 text-[12px] sm:px-5" style={{ color: 'var(--muted)' }}>Simulated with the app's real alert rules. Switch to the live NASA fleet when the API is connected.</p>
             </div>
 
             {/* selected engine */}
@@ -236,6 +251,7 @@ export default function Control() {
               </ul>
             </div>
           </div>
+          </>}
         </section>
 
         <Audit />

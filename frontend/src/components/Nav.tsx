@@ -1,5 +1,6 @@
 import { motion } from 'motion/react'
 import { useEffect, useState } from 'react'
+import { useApiHealth } from '../lib/api'
 import type { Route } from '../lib/router'
 
 type Screen = { route: Route; label: string; href: string; hint: string }
@@ -52,6 +53,11 @@ export default function Nav({ route }: { route: Route }) {
 
   const cta = route === 'control' ? { href: '#/money', label: 'See the savings' } : { href: '#/control', label: 'Open the console' }
   const show = !hidden || open
+  // connection badge: live API, waking it up, or the built-in demo data
+  const health = useApiHealth()
+  const badge = health === 'live' ? { text: 'Live API', dot: 'var(--good-fill)', ping: true }
+    : health === 'checking' ? { text: 'Connecting…', dot: 'var(--warn-fill)', ping: true }
+    : { text: health === 'down' ? 'Demo data · API offline' : 'Demo data', dot: 'var(--rule-strong)', ping: false }
   // lets sticky bars on a page sit just under the nav, or at the top edge while the nav is tucked away
   useEffect(() => { document.documentElement.style.setProperty('--nav-offset', show ? '84px' : '12px') }, [show])
 
@@ -91,10 +97,10 @@ export default function Nav({ route }: { route: Route }) {
           <div className="ml-auto flex shrink-0 items-center gap-2 min-[900px]:ml-0">
             <span className="hidden items-center gap-2 rounded-full px-3 py-1.5 text-[12px] font-medium lg:inline-flex" style={{ color: 'var(--muted)' }}>
               <span className="relative flex h-2 w-2" aria-hidden="true">
-                <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60" style={{ background: 'var(--good-fill)' }} />
-                <span className="relative inline-flex h-2 w-2 rounded-full" style={{ background: 'var(--good-fill)' }} />
+                {badge.ping && <span className="absolute inline-flex h-full w-full animate-ping rounded-full opacity-60" style={{ background: badge.dot }} />}
+                <span className="relative inline-flex h-2 w-2 rounded-full" style={{ background: badge.dot }} />
               </span>
-              Demo data
+              {badge.text}
             </span>
             <a href={cta.href} className="hidden min-h-[40px] items-center gap-1.5 whitespace-nowrap rounded-full px-4 text-[14px] font-semibold no-underline transition-opacity hover:opacity-90 sm:inline-flex" style={{ background: 'var(--ink)', color: 'var(--bg)' }}>
               {cta.label}<span aria-hidden="true">→</span>
@@ -126,7 +132,7 @@ export default function Nav({ route }: { route: Route }) {
               })}
             </ul>
             <div className="mt-1 flex items-center justify-between gap-3 px-4 pb-2 pt-3" style={{ borderTop: '1px solid var(--rule)' }}>
-              <span className="inline-flex items-center gap-2 text-[12px]" style={{ color: 'var(--muted)' }}><span className="h-2 w-2 rounded-full" style={{ background: 'var(--good-fill)' }} aria-hidden="true" />Demo data</span>
+              <span className="inline-flex items-center gap-2 text-[12px]" style={{ color: 'var(--muted)' }}><span className="h-2 w-2 rounded-full" style={{ background: badge.dot }} aria-hidden="true" />{badge.text}</span>
               <a href={cta.href} onClick={() => setOpen(false)} className="inline-flex min-h-[40px] items-center whitespace-nowrap rounded-full px-4 text-[14px] font-semibold no-underline" style={{ background: 'var(--ink)', color: 'var(--bg)' }}>{cta.label} →</a>
             </div>
           </nav>
