@@ -1,32 +1,22 @@
-# React + TypeScript + Vite
+# Borrowed Time · frontend
 
-This template provides a minimal setup to get React working in Vite with HMR and some Oxlint rules.
+The web app for [Borrowed Time](../README.md): React 19, TypeScript, Vite and Tailwind CSS,
+with backgrounds and text effects from [React Bits](https://reactbits.dev).
 
-Currently, two official plugins are available:
+| Screen | For | What it does |
+|---|---|---|
+| Home | everyone | the story, one engine you can age, results |
+| Control room | planners | simulated fleet, or the live NASA fleet from the API |
+| Savings | plant managers, finance | business case; re-run on the API with your costs |
+| Learn | first-time visitors | the project in 10 chapters |
+| Proof | engineers, hiring managers | claims with evidence, a drift test, architecture, the builder |
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
-
-## React Compiler
-
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
-
-## Expanding the Oxlint configuration
-
-If you are developing a production application, we recommend enabling type-aware lint rules by installing `tsrs` and editing `.oxlintrc.json`:
-
-```json
-{
-  "$schema": "./node_modules/oxlint/configuration_schema.json",
-  "plugins": ["react", "typescript", "oxc"],
-  "options": {
-    "typeAware": true
-  },
-  "rules": {
-    "react/rules-of-hooks": "error",
-    "react/only-export-components": ["warn", { "allowConstantExport": true }]
-  }
-}
+```bash
+npm install
+cp .env.example .env.local   # VITE_API_URL + the READ key; leave empty to use built-in demo data
+npm run dev                  # http://localhost:5173
+npm run build                # type-check and build into dist/
 ```
 
-See the [Oxlint rules documentation](https://oxc.rs/docs/guide/usage/linter/rules) for the full list of rules and categories.
+Routing uses the address hash (`#/control`), so `dist/` works on any static host.
+Without the API settings every screen runs on built-in demo data, and the nav badge says so.
