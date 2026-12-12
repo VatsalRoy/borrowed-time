@@ -155,7 +155,7 @@ for i,(t,s) in enumerate(nodes):
     x=48+i*(nw+gap); hi=i==2
     b+=f'<rect x="{x:.0f}" y="{y}" width="{nw}" height="{nh}" rx="10" fill="{TEAL if hi else NAVY}" stroke="{TEAL if hi else STEEL}"/>'
     b+=f'<text x="{x+16:.0f}" y="{y+30}" class="sans" font-size="16" font-weight="600" fill="{PAPER}">{t}</text><text x="{x+16:.0f}" y="{y+52}" class="sans" font-size="12" fill="{PAPER if hi else MUTED}">{s}</text>'
-side=[(1,'Memory','SQLite event log','writes every event'),(2,'Watch itself','drift check per sensor · Prometheus metrics · retrain requests','reads models and ranges')]
+side=[(1,'Memory','SQLite event log','writes every event'),(2,'Watch itself','drift check per sensor · Prometheus metrics · coverage and error','reads models and ranges')]
 for col,t,s,link in side:
     x=48+col*(nw+gap); sy=y+nh+70
     b+=f'<line x1="{x+nw/2:.0f}" y1="{y+nh}" x2="{x+nw/2:.0f}" y2="{sy}" stroke="{STEEL}" stroke-dasharray="4 4"/>'
