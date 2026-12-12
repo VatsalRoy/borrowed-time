@@ -158,12 +158,12 @@ function ModelDiagram() {
   const arrow = <div className="text-center text-[16px] leading-none" style={{ color: 'var(--accent)' }} aria-hidden="true">↓</div>
   return (
     <div className="mx-auto flex max-w-[560px] flex-col gap-2">
-      {box('Input window', '50 flights × every sensor and setting')}
+      {box('Input window', '50 flights × 17 sensors')}
       {arrow}
       <div className="rounded-lg p-3" style={{ border: '1px dashed var(--rule-strong)' }}>
         <div className="mb-2 text-center text-[12px]" style={{ color: 'var(--muted)' }}>Dilated convolution stack · each layer looks further back</div>
         <div className="flex items-end justify-center gap-1.5" aria-hidden="true">
-          {[1, 2, 4, 8].map(d => (
+          {[1, 2, 4].map(d => (
             <div key={d} className="flex flex-col items-center gap-1">
               <div className="flex gap-[3px]">{Array.from({ length: 3 }, (_, i) => <span key={i} className="h-5 w-1.5 rounded-sm" style={{ background: 'var(--teal)', marginRight: i < 2 ? d * 2 : 0 }} />)}</div>
               <span className="mono text-[10px]" style={{ color: 'var(--muted)' }}>gap {d}</span>
@@ -540,7 +540,7 @@ export default function Learn() {
               </Panel>
             </div>
             <div className="mt-4 rounded-lg p-4 text-[14px]" style={{ background: 'var(--surface)', border: '1px solid var(--rule)' }}>
-              <span className="font-semibold">Retraining is requested when · </span><span style={{ color: 'var(--muted)' }}>the drift alarm stays on for 10 minutes, ranges catch the truth less than 70% of the time, or average error grows 25% above its tested level.</span>
+              <span className="font-semibold">Retrain itwhen · </span><span style={{ color: 'var(--muted)' }}>the drift alarm stays on for 10 minutes, ranges catch the truth less than 70% of the time, or average error grows 25% above its tested level.</span>
             </div>
           </Chapter>
 

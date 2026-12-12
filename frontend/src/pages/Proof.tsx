@@ -206,7 +206,7 @@ const PATH: Part[] = [
 // Services that run alongside every request.
 const SIDE: (Part & { link: string; under: string })[] = [
   { id: 'mem', name: 'Memory', tech: 'SQLite event log', what: 'Every reading, outcome and setting change is an ordered event, replayed on restart so history never changes.', proof: 'A test restarts the server and checks the history is identical.', link: 'writes every event', under: 'lg:col-start-2' },
-  { id: 'watch', name: 'Watch itself', tech: 'Prometheus · drift checks', what: 'Coverage, error, response time and sensor drift, with alarm levels measured rather than guessed. Raises a retraining request when a promise slips.', proof: '5 of 5 sensor faults caught and named; 0% false alarms on 50-engine fleets.', link: 'reads models and ranges · asks for retraining', under: 'lg:col-start-3 lg:col-span-2' },
+  { id: 'watch', name: 'Watch itself', tech: 'Prometheus · drift checks', what: 'Coverage, error, response time and sensor drift, with alarm levels measured rather than guessed. Publishes coverage, error and drift so you know when a promise slips.', proof: '5 of 5 sensor faults caught and named; 0% false alarms on 50-engine fleets.', link: 'reads models and ranges · publishes metrics', under: 'lg:col-start-3 lg:col-span-2' },
 ]
 
 function ArchFlow() {
@@ -394,7 +394,7 @@ export default function Proof() {
                 {FIXES.map(([t, d]) => <div key={t}><div className="text-[16px] font-semibold">{t}</div><p className="mb-0 mt-1 text-[14px]" style={{ color: 'var(--muted)' }}>{d}</p></div>)}
               </div>
             </ListCard>
-            <ListCard tag="Self-check" tone="var(--accent)" title="It asks to be retrained when…">
+            <ListCard tag="Self-check" tone="var(--accent)" title="Retrain it when…">
               <ul className="m-0 flex list-none flex-col gap-3 p-0">{RETRAIN.map(t => <li key={t} className="flex gap-3 text-[15px]"><Dot c="var(--accent-fill)" />{t}</li>)}</ul>
             </ListCard>
             <ListCard tag="Honest limits" tone="var(--warn)" title="What it cannot promise.">

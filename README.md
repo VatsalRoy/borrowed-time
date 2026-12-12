@@ -26,7 +26,7 @@ It is judged on **dollars**, not on accuracy alone.
 
 | | Step | What happens |
 |:-:|---|---|
-| **1** | **Read a trend, not a blip** | The last 50 flights of every sensor, normalised within each of the six flight conditions. |
+| **1** | **Read a trend, not a blip** | The last 50 flights of 17 sensors, normalised within each of the six flight conditions. |
 | **2** | **Estimate a range** | A small dilated 1D convolutional network outputs a low, middle and high estimate. Five cross-fitted models are averaged. |
 | **3** | **Make the range honest** | Conformal calibration per stage of life (Mondrian) keeps "80%" true near the end of life, where decisions happen: 81% instead of 65%. |
 | **4** | **Decide on cost** | Book a crew when even the pessimistic estimate is at most **25 flights, three readings in a row**: the lowest-cost trigger on held-out engines, kept 5 flights back from the cliff. |
